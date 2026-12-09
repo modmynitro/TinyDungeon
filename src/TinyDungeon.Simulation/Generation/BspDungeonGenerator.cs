@@ -17,6 +17,7 @@ namespace TinyDungeon.Simulation.Generation;
 /// <item>Carve L-shaped corridors and put doors where corridors enter rooms.</item>
 /// <item>Pick the start room, place the stairs in the room farthest away by walking distance, mark dead ends as treasure rooms.</item>
 /// <item>Fill rooms with monsters and items from <see cref="Monsters"/> and <see cref="Items"/>, scaled by <see cref="Depth"/>.</item>
+/// <item>If <see cref="OnlyEnclosingWalls"/> is set, turn every wall that doesn't touch a room or corridor into <see cref="TileType.Void"/>.</item>
 /// </list>
 /// <para>Deterministic: the same <see cref="Random"/> seed and settings always give the same level.</para>
 /// </remarks>
@@ -45,6 +46,12 @@ public sealed class BspDungeonGenerator : IDungeonGenerator
 
     /// <summary>Chance (0..1) that a normal room contains an item.</summary>
     public double ItemChance { get; init; } = 0.35;
+
+    /// <summary>
+    /// Keep only the walls directly around rooms and corridors (including diagonal corners);
+    /// all other rock becomes <see cref="TileType.Void"/>. On by default.
+    /// </summary>
+    public bool OnlyEnclosingWalls { get; init; } = true;
 
     /// <summary>Monsters to pick from.</summary>
     public SpawnTable Monsters { get; init; } = SpawnTable.DefaultMonsters;
@@ -112,7 +119,54 @@ public sealed class BspDungeonGenerator : IDungeonGenerator
         // 7. Monsters and items.
         var spawns = PlaceSpawns(map, rooms, playerStart, exit, random);
 
+        // 8. Strip solid rock that isn't next to anything walkable.
+        if (OnlyEnclosingWalls)
+        {
+            RemoveHiddenWalls(map);
+        }
+
         return new GeneratedLevel(map, rooms, playerStart, exit, spawns);
+    }
+
+    /// <summary>
+    /// Turns every wall with no walkable tile among its 8 neighbours into <see cref="TileType.Void"/>,
+    /// leaving a one-tile wall shell around rooms and corridors.
+    /// </summary>
+    /// <param name="map">The map to modify.</param>
+    /// <remarks>Uses only the original map state, so removing one wall never affects the decision for another.</remarks>
+    public static void RemoveHiddenWalls(TileMap map)
+    {
+        var hidden = new List<Int2>();
+        for (var y = 0; y < map.Height; y++)
+        {
+            for (var x = 0; x < map.Width; x++)
+            {
+                var p = new Int2(x, y);
+                if (map[p] == TileType.Wall && !TouchesWalkable(map, p))
+                {
+                    hidden.Add(p);
+                }
+            }
+        }
+        foreach (var p in hidden)
+        {
+            map[p] = TileType.Void;
+        }
+
+        static bool TouchesWalkable(TileMap map, Int2 p)
+        {
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    if ((dx != 0 || dy != 0) && map.IsWalkable(p + new Int2(dx, dy)))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     /// <summary>Recursively splits <paramref name="area"/> and collects the leaf partitions.</summary>

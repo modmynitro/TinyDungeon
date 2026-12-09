@@ -29,17 +29,36 @@ public class DungeonGeneratorTests
         var level = Generate(seed, width, height);
         var map = level.Map;
 
-        // Size and solid border.
+        // Size; nothing walkable on the map edge.
         Assert.Equal((width, height), (map.Width, map.Height));
         for (var x = 0; x < width; x++)
         {
-            Assert.Equal(TileType.Wall, map[x, 0]);
-            Assert.Equal(TileType.Wall, map[x, height - 1]);
+            Assert.False(map.IsWalkable(new Int2(x, 0)));
+            Assert.False(map.IsWalkable(new Int2(x, height - 1)));
         }
         for (var y = 0; y < height; y++)
         {
-            Assert.Equal(TileType.Wall, map[0, y]);
-            Assert.Equal(TileType.Wall, map[width - 1, y]);
+            Assert.False(map.IsWalkable(new Int2(0, y)));
+            Assert.False(map.IsWalkable(new Int2(width - 1, y)));
+        }
+
+        // Walls only around rooms/corridors: every walkable tile is fully enclosed (no Void next to it,
+        // diagonals included), and every wall touches something walkable.
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var p = new Int2(x, y);
+                var neighbours = Enumerable.Range(-1, 3).SelectMany(dy => Enumerable.Range(-1, 3).Select(dx => p + new Int2(dx, dy))).Where(n => n != p).ToList();
+                if (map.IsWalkable(p))
+                {
+                    Assert.DoesNotContain(neighbours, n => map[n] == TileType.Void);
+                }
+                else if (map[p] == TileType.Wall)
+                {
+                    Assert.Contains(neighbours, n => map.IsWalkable(n));
+                }
+            }
         }
 
         // Everything walkable is reachable from the start.
@@ -166,6 +185,15 @@ public class DungeonGeneratorTests
         Assert.DoesNotContain(shallow, s => s.Kind == "ogre");
         Assert.Contains(deep, s => s.Kind == "ogre");
         Assert.True(deep.Count > shallow.Count);
+    }
+
+    [Fact]
+    public void OnlyEnclosingWallsOff_KeepsSolidRock()
+    {
+        var level = new BspDungeonGenerator { OnlyEnclosingWalls = false }.Generate(64, 48, new Random(3));
+
+        Assert.Equal(TileType.Wall, level.Map[0, 0]);
+        Assert.DoesNotContain(Enumerable.Range(0, 48).SelectMany(y => Enumerable.Range(0, 64).Select(x => level.Map[x, y])), t => t == TileType.Void);
     }
 
     [Fact]
