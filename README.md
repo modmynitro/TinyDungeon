@@ -19,7 +19,7 @@ Debug builds enable `VK_LAYER_KHRONOS_validation` when it is installed (e.g. the
 
 ```
 assets/                         game content, copied next to the executable on build
-  sprites/ tilesets/ maps/ audio/ fonts/
+  sprites/ tilesets/ maps/ audio/ fonts/   (.png or .ase/.aseprite)
   data/                         JSON definitions (monsters, items, ...)
   shaders/                      GLSL, compiled to SPIR-V at runtime (Shaderc)
 src/
@@ -27,10 +27,11 @@ src/
   TinyDungeon.Simulation/       game logic: world, entities, systems, generation, commands
   TinyDungeon.Rendering/        backend-agnostic API: IRenderer, SpriteBatch, Camera2D
   TinyDungeon.Rendering.Vulkan/ Vulkan backend (Silk.NET)
-  TinyDungeon.Assets/           asset loading/caching (images, JSON, text)
+  TinyDungeon.Assets/           asset loading/caching (images, Aseprite, JSON, text)
   TinyDungeon.Game/             executable: window, game loop, input mapping, presenters
 tests/
   TinyDungeon.Simulation.Tests/ xunit v3
+  TinyDungeon.Assets.Tests/     xunit v3 (Aseprite importer)
 ```
 
 ## Architecture rules
@@ -42,6 +43,22 @@ tests/
 - **Deterministic.** All randomness comes from `GameSimulation.Random`, seeded at startup.
 - `Game` is the only project that references both `Simulation` and a rendering backend.
 - **Documented public API.** Every public type and member in `src/` needs an XML doc comment: missing docs (CS1591) fail the build. Test projects are exempt.
+
+## Aseprite files
+
+Save `.ase`/`.aseprite` files straight into `assets/`; there is no export step.
+
+```csharp
+var sheet = assets.Load<SpriteSheet>("sprites/hero.aseprite");      // atlas + frames + one animation per tag
+var walk  = sheet.FindAnimation("Move_Down");
+var (uvMin, uvMax) = sheet.GetUv(walk!.FromFrame);
+
+var image = assets.Load<ImageData>("tilesets/walls.ase");           // first frame, flattened
+var doc   = assets.Load<AsepriteFile>("sprites/hero.aseprite");     // full document: layers, slices, tilesets, user data
+```
+
+Frames are flattened like Aseprite's PNG export: visible layers only (no reference layers), with blend modes, opacity, z-index and tilemaps.
+Not supported: external tileset files, user-data property maps, and blend modes on groups (a group's opacity is applied, its blend mode is not).
 
 ## Status / next steps
 

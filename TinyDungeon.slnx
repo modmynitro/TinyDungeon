@@ -8,6 +8,7 @@
     <Project Path="src/TinyDungeon.Game/TinyDungeon.Game.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/TinyDungeon.Assets.Tests/TinyDungeon.Assets.Tests.csproj" />
     <Project Path="tests/TinyDungeon.Simulation.Tests/TinyDungeon.Simulation.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">

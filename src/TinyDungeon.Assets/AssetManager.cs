@@ -23,8 +23,13 @@ public sealed class AssetManager(AssetPaths paths)
     public AssetPaths Paths { get; } = paths;
 
     /// <summary>
-    /// Creates a manager with the built-in loaders registered: <see cref="ImageLoader"/> for
-    /// <see cref="ImageData"/> and <see cref="TextLoader"/> for <see cref="string"/>.
+    /// Creates a manager with the built-in loaders registered:
+    /// <list type="bullet">
+    /// <item><see cref="ImageLoader"/> for <see cref="ImageData"/> (PNG, ..., and the first frame of Aseprite files)</item>
+    /// <item><see cref="TextLoader"/> for <see cref="string"/></item>
+    /// <item><see cref="AsepriteLoader"/> for <see cref="Aseprite.AsepriteFile"/></item>
+    /// <item><see cref="SpriteSheetLoader"/> for <see cref="SpriteSheet"/> (Aseprite files)</item>
+    /// </list>
     /// </summary>
     /// <param name="paths">Path resolver; defaults to the <c>assets/</c> folder next to the executable.</param>
     public static AssetManager CreateDefault(AssetPaths? paths = null)
@@ -32,6 +37,8 @@ public sealed class AssetManager(AssetPaths paths)
         var manager = new AssetManager(paths ?? new AssetPaths());
         manager.RegisterLoader(new ImageLoader());
         manager.RegisterLoader(new TextLoader());
+        manager.RegisterLoader(new AsepriteLoader());
+        manager.RegisterLoader(new SpriteSheetLoader());
         return manager;
     }
 
