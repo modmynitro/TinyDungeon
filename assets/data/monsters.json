@@ -1,0 +1,5 @@
+[
+  { "id": "rat",    "name": "Giant Rat", "maxHealth": 3,  "attack": 1, "defense": 0, "sprite": "sprites/rat.png" },
+  { "id": "goblin", "name": "Goblin",    "maxHealth": 6,  "attack": 2, "defense": 1, "sprite": "sprites/goblin.png" },
+  { "id": "ogre",   "name": "Ogre",      "maxHealth": 15, "attack": 4, "defense": 2, "sprite": "sprites/ogre.png" }
+]

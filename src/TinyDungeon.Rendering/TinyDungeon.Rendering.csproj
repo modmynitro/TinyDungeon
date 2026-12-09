@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../TinyDungeon.Core/TinyDungeon.Core.csproj" />
+  </ItemGroup>
+
+</Project>

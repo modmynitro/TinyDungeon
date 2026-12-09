@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../TinyDungeon.Core/TinyDungeon.Core.csproj" />
+    <ProjectReference Include="../TinyDungeon.Simulation/TinyDungeon.Simulation.csproj" />
+    <ProjectReference Include="../TinyDungeon.Rendering/TinyDungeon.Rendering.csproj" />
+    <ProjectReference Include="../TinyDungeon.Rendering.Vulkan/TinyDungeon.Rendering.Vulkan.csproj" />
+    <ProjectReference Include="../TinyDungeon.Assets/TinyDungeon.Assets.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Silk.NET.Windowing" />
+    <PackageReference Include="Silk.NET.Input" />
+  </ItemGroup>
+
+  <!-- Copy the repo-level assets/ folder next to the executable. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../../assets/**/*"
+          Exclude="$(MSBuildThisFileDirectory)../../assets/**/.gitkeep"
+          LinkBase="assets"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

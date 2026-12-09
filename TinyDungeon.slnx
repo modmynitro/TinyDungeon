@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TinyDungeon.Core/TinyDungeon.Core.csproj" />
+    <Project Path="src/TinyDungeon.Simulation/TinyDungeon.Simulation.csproj" />
+    <Project Path="src/TinyDungeon.Rendering/TinyDungeon.Rendering.csproj" />
+    <Project Path="src/TinyDungeon.Rendering.Vulkan/TinyDungeon.Rendering.Vulkan.csproj" />
+    <Project Path="src/TinyDungeon.Assets/TinyDungeon.Assets.csproj" />
+    <Project Path="src/TinyDungeon.Game/TinyDungeon.Game.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TinyDungeon.Simulation.Tests/TinyDungeon.Simulation.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path=".editorconfig" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

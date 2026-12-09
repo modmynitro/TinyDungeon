@@ -1,0 +1,5 @@
+[
+  { "id": "potion_small", "name": "Small Potion", "type": "consumable", "value": 5, "sprite": "sprites/potion_small.png" },
+  { "id": "short_sword",  "name": "Short Sword",  "type": "weapon",     "value": 2, "sprite": "sprites/short_sword.png" },
+  { "id": "gold",         "name": "Gold Coins",   "type": "currency",   "value": 1, "sprite": "sprites/gold.png" }
+]

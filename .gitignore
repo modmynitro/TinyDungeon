@@ -55,3 +55,12 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Compiled shaders / shader cache
+*.spv
+.shadercache/
+
+# IDEs
+.idea/
+.vs/
+*.user
