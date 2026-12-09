@@ -27,9 +27,9 @@ public sealed class GameSimulation
     private readonly List<ISystem> _systems;
     private readonly TurnSystem _turns = new();
 
-    /// <summary>Creates a simulation, generates the first level and spawns the player.</summary>
+    /// <summary>Creates a simulation, generates the first level and spawns the player and its monsters.</summary>
     /// <param name="seed">Seed for all randomness in this run.</param>
-    /// <param name="generator">Level generator; defaults to <see cref="RoomsAndCorridorsGenerator"/>.</param>
+    /// <param name="generator">Level generator; defaults to <see cref="BspDungeonGenerator"/>.</param>
     /// <param name="width">Level width in tiles.</param>
     /// <param name="height">Level height in tiles.</param>
     public GameSimulation(int seed, IDungeonGenerator? generator = null, int width = 64, int height = 48)
@@ -37,15 +37,23 @@ public sealed class GameSimulation
         Seed = seed;
         Random = new Random(seed);
 
-        var level = (generator ?? new RoomsAndCorridorsGenerator()).Generate(width, height, Random);
-        World = new GameWorld(level.Map);
-        World.Spawn("player", level.PlayerStart, maxHealth: 10, isPlayer: true);
+        Level = (generator ?? new BspDungeonGenerator()).Generate(width, height, Random);
+        World = new GameWorld(Level.Map);
+        World.Spawn("player", Level.PlayerStart, maxHealth: 10, isPlayer: true);
+        foreach (var spawn in Level.Spawns.Where(s => s.Category == SpawnCategory.Monster))
+        {
+            World.Spawn(spawn.Kind, spawn.Position, spawn.Entry.MaxHealth);
+        }
+        // TODO: item entities (they must not block movement or be attackable), using Level.Spawns.
 
         _systems = [new CombatSystem()];
     }
 
     /// <summary>The seed this simulation was created with; log it to reproduce a run.</summary>
     public int Seed { get; }
+
+    /// <summary>The generated level: rooms, exit and spawn points, as well as the map in <see cref="World"/>.</summary>
+    public GeneratedLevel Level { get; }
 
     /// <summary>The only source of randomness the simulation and its systems may use.</summary>
     public Random Random { get; }

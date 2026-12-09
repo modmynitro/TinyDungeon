@@ -9,6 +9,7 @@ using TinyDungeon.Game.View;
 using TinyDungeon.Rendering;
 using TinyDungeon.Rendering.Vulkan;
 using TinyDungeon.Simulation;
+using TinyDungeon.Simulation.Generation;
 
 // Composition root: the only place that knows about simulation, renderer, assets and the window together.
 //
@@ -19,7 +20,9 @@ using TinyDungeon.Simulation;
 //   3. Each Render event runs one GameLoop frame; FramebufferResize forwards new sizes to the renderer.
 //   4. On Closing, dispose input and the renderer (the renderer releases all GPU resources).
 //
-// Usage: TinyDungeon.Game [seed]   (a random seed is used if none is given)
+// Usage: TinyDungeon.Game [seed] [--print-map]
+//   seed         level seed (random if omitted)
+//   --print-map  print the generated level as ASCII and exit, without opening a window
 
 #if DEBUG
 const bool enableValidation = true;
@@ -27,7 +30,16 @@ const bool enableValidation = true;
 const bool enableValidation = false;
 #endif
 
-var seed = args.Length > 0 && int.TryParse(args[0], out var s) ? s : Environment.TickCount;
+var seed = args.FirstOrDefault(a => int.TryParse(a, out _)) is { } seedArg ? int.Parse(seedArg) : Environment.TickCount;
+
+if (args.Contains("--print-map"))
+{
+    var preview = new GameSimulation(seed);
+    Console.WriteLine($"Seed {seed}: {preview.Level.Rooms.Count} rooms, {preview.Level.Spawns.Count} spawns");
+    Console.Write(DungeonAscii.Render(preview.Level));
+    return;
+}
+
 Log.Info($"Starting TinyDungeon (seed {seed})");
 
 var options = WindowOptions.DefaultVulkan with

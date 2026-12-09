@@ -9,6 +9,7 @@ dotnet build                                   # whole solution
 dotnet test                                    # simulation tests
 dotnet run --project src/TinyDungeon.Game      # play (optional arg: seed)
 dotnet run --project src/TinyDungeon.Game -- 42
+dotnet run --project src/TinyDungeon.Game -- 42 --print-map   # print the level as ASCII, no window
 ```
 
 Controls: WASD / arrow keys to move (bump into monsters to attack), Esc to quit.
@@ -44,6 +45,18 @@ tests/
 - `Game` is the only project that references both `Simulation` and a rendering backend.
 - **Documented public API.** Every public type and member in `src/` needs an XML doc comment: missing docs (CS1591) fail the build. Test projects are exempt.
 
+## Dungeon generation
+
+`BspDungeonGenerator` (in `Simulation/Generation`) builds each level:
+
+1. Binary space partitioning splits the map; each partition gets one room (no overlaps, even spread).
+2. A minimum spanning tree connects all rooms, plus a few extra corridors for loops.
+3. Doors go where corridors enter rooms. The player starts in a random room; the stairs go in the room farthest away by walking distance; dead ends become treasure rooms.
+4. Monsters and items come from weighted `SpawnTable`s; `Depth` unlocks tougher monsters and raises density.
+
+Same seed, same level. Tweak it through the generator's `init` properties (room sizes, loop chance, door chance, densities, spawn tables).
+Legend for `--print-map`: `#` wall, `.` floor, `+` door, `>` stairs, `@` player, letters = monsters, `$` items.
+
 ## Aseprite files
 
 Save `.ase`/`.aseprite` files straight into `assets/`; there is no export step.
@@ -63,7 +76,8 @@ Not supported: external tileset files, user-data property maps, and blend modes 
 ## Status / next steps
 
 - [x] Vulkan instance, device, swapchain, render pass, clear, resize
-- [x] Rooms-and-corridors generator, movement, bump-to-attack
+- [x] BSP dungeon generator with doors, exit, treasure rooms and monster/item spawns
+- [x] Movement, bump-to-attack
 - [ ] Sprite pipeline + instance buffer (`VulkanRenderer` TODO(sprites))
 - [ ] Texture upload (`VulkanRenderer` TODO(textures))
-- [ ] Monster AI, items, FOV, multiple levels
+- [ ] Monster AI, item pick-ups, FOV, descending to the next level

@@ -4,12 +4,13 @@ using TinyDungeon.Simulation.World;
 namespace TinyDungeon.Simulation.Generation;
 
 /// <summary>
-/// Classic roguelike generator: places random rectangular rooms that don't overlap,
+/// Simple roguelike generator: places random rectangular rooms that don't overlap,
 /// and links each new room to the previous one with an L-shaped corridor.
 /// </summary>
 /// <remarks>
 /// Every room is reachable from the first one. The player starts in the first room
-/// and the stairs down are placed in the last one.
+/// and the stairs down are placed in the last one. Places no doors and spawns nothing;
+/// handy for tests. The game uses <see cref="BspDungeonGenerator"/>.
 /// </remarks>
 public sealed class RoomsAndCorridorsGenerator : IDungeonGenerator
 {
@@ -66,12 +67,25 @@ public sealed class RoomsAndCorridorsGenerator : IDungeonGenerator
             rooms.Add(room);
         }
 
+        Int2? exit = null;
         if (rooms.Count > 1)
         {
-            map[rooms[^1].Center] = TileType.StairsDown;
+            exit = rooms[^1].Center;
+            map[exit.Value] = TileType.StairsDown;
         }
 
-        return new GeneratedLevel(map, rooms, rooms[0].Center);
+        var dungeonRooms = rooms.Select((r, i) => new DungeonRoom(i, r)).ToList();
+        for (var i = 1; i < dungeonRooms.Count; i++)
+        {
+            dungeonRooms[i].Connect(dungeonRooms[i - 1]);
+        }
+        dungeonRooms[0].Type = RoomType.Start;
+        if (dungeonRooms.Count > 1)
+        {
+            dungeonRooms[^1].Type = RoomType.Exit;
+        }
+
+        return new GeneratedLevel(map, dungeonRooms, rooms[0].Center, exit, []);
     }
 
     /// <summary>Carves an L-shaped corridor from <paramref name="a"/> to <paramref name="b"/>.</summary>
